@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои группы</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#f5f5f5;
+            margin:20px;
+            color:#222;
+        }
+
+        .header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:20px;
+        }
+
+        .user-box, .group-card{
+            background:white;
+            border:1px solid #ccc;
+            padding:15px;
+        }
+
+        button, .create-btn, .open-btn{
+            padding:8px 14px;
+            border:1px solid #999;
+            background:#f0f0f0;
+            cursor:pointer;
+            border-radius:4px;
+            text-decoration:none;
+            color:#222;
+            display:inline-block;
+        }
+
+        button:hover, .create-btn:hover, .open-btn:hover{
+            background:#e0e0e0;
+        }
+
+        .create-btn{
+            margin-bottom:20px;
+        }
+
+        .groups{
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+            gap:15px;
+        }
+
+        .group-card h2{
+            margin-top:0;
+        }
+
+        .muted{
+            color:#666;
+        }
+        .group-card form{
+            margin-top:8px;
+        }
+
+        .group-card input{
+            padding:7px;
+            border:1px solid #bbb;
+            border-radius:4px;
+            width:100%;
+            box-sizing:border-box;
+            margin-bottom:6px;
+}
+        .admin-search{
+            background:white;
+            border:1px solid #ccc;
+            padding:15px;
+            margin-bottom:20px;
+        }
+
+        .admin-search input{
+            padding:8px;
+            border:1px solid #bbb;
+            border-radius:4px;
+            width:300px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>📚 Мои группы</h1>
+        <p class="muted">Панель ментора</p>
+    </div>
+
+    {% if request.user.is_staff %}
+        <a class="create-btn" href="/admin-panel/users/">👥 Пользователи</a>
+        <a class="create-btn" href="/admin-panel/stats/">📊 Статистика</a>
+    {% endif %}
+
+    <div class="user-box">
+        👤 {{ request.user.username }}
+
+        <form action="/logout/" method="post">
+            {% csrf_token %}
+            <button type="submit">Выйти</button>
+        </form>
+    </div>
+</div>
+
+<a class="create-btn" href="/groups/create/">➕ Создать группу</a>
+
+{% if request.user.is_staff %}
+    <div class="admin-search">
+        <h2>🔎 Поиск чужих групп</h2>
+        <input type="text" id="adminGroupSearch" placeholder="Введите название группы">
+    </div>
+{% endif %}
+
+{% if request.user.is_staff %}
+    <div id="adminResultsTitle" style="display:none;">
+        <h2>Найденные группы</h2>
+    </div>
+
+    <div class="groups" id="adminGroups">
+
+        {% for item in admin_groups_data %}
+            <div class="group-card admin-group" style="display:none;">
+                <h2>📚 {{ item.group.name }}</h2>
+
+                <p>👤 Ментор: <b>{{ item.group.mentor.username }}</b></p>
+                <p>👥 Учеников: <b>{{ item.students_count }}</b></p>
+
+                <p>
+                    🏆 Лучший WPM:
+                    {% if item.best_result %}
+                        <b>{{ item.best_result.wpm }}</b>
+                    {% else %}
+                        <b>—</b>
+                    {% endif %}
+                </p>
+
+                <p>
+                    📅 Последняя запись:
+                    {% if item.last_result %}
+                        <b>{{ item.last_result.created_at|date:"d.m.Y H:i" }}</b>
+                    {% else %}
+                        <b>—</b>
+                    {% endif %}
+                </p>
+
+                <a class="open-btn" href="/groups/{{ item.group.id }}/">Открыть</a>
+
+                <hr>
+
+                <form method="post" action="/groups/{{ item.group.id }}/rename/">
+                    {% csrf_token %}
+                    <input type="text" name="name" placeholder="Новое название">
+                    <button type="submit">Переименовать</button>
+                </form>
+
+                <form method="post" action="/groups/{{ item.group.id }}/delete/">
+                    {% csrf_token %}
+                    <button type="submit">Удалить</button>
+                </form>
+            </div>
+        {% empty %}
+            <p>Чужих групп нет.</p>
+        {% endfor %}
+
+    </div>
+{% endif %}
+
+<div class="groups">
+
+{% for item in groups_data %}
+    <div class="group-card">
+        <h2>📚 {{ item.group.name }}</h2>
+
+        <p>👥 Учеников: <b>{{ item.students_count }}</b></p>
+
+        <p>
+            🏆 Лучший WPM:
+            {% if item.best_result %}
+                <b>{{ item.best_result.wpm }}</b>
+            {% else %}
+                <b>—</b>
+            {% endif %}
+        </p>
+
+        <p>
+            📅 Последняя запись:
+            {% if item.last_result %}
+                <b>{{ item.last_result.created_at|date:"d.m.Y H:i" }}</b>
+            {% else %}
+                <b>—</b>
+            {% endif %}
+        </p>
+
+        <a class="open-btn" href="/groups/{{ item.group.id }}/">Открыть</a>
+
+        {% if request.user.is_staff %}
+            <hr>
+
+            <form method="post" action="/groups/{{ item.group.id }}/rename/">
+                {% csrf_token %}
+                <input type="text" name="name" placeholder="Новое название">
+                <button type="submit">Переименовать</button>
+            </form>
+
+            <form method="post" action="/groups/{{ item.group.id }}/delete/">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('Удалить группу? Все ученики и результаты тоже удалятся.')">
+                    Удалить
+                </button>
+            </form>
+        {% endif %}
+    </div>
+{% empty %}
+    <div class="group-card">
+        <p>Пока групп нет.</p>
+    </div>
+{% endfor %}
+
+</div>
+<script>
+    const adminSearch = document.getElementById('adminGroupSearch');
+    const adminGroups = document.querySelectorAll('.admin-group');
+    const adminResultsTitle = document.getElementById('adminResultsTitle');
+
+    if (adminSearch) {
+        adminSearch.addEventListener('input', function () {
+
+            const value = adminSearch.value
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, '');
+
+            let found = false;
+
+            adminGroups.forEach(card => {
+
+                const name = card.innerText
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]/g, '');
+
+                if (value.length > 0 && name.includes(value)) {
+                    card.style.display = '';
+                    found = true;
+                } else {
+                    card.style.display = 'none';
+                }
+
+            });
+
+            if (value.length > 0 && found) {
+                adminResultsTitle.style.display = '';
+            } else {
+                adminResultsTitle.style.display = 'none';
+            }
+
+        });
+    }
+</script>
+</body>
+</html>

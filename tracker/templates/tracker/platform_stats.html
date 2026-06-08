@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Статистика платформы</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#f5f5f5;
+            margin:20px;
+            color:#222;
+        }
+
+        .stats{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:15px;
+        }
+
+        .card{
+            background:white;
+            border:1px solid #ccc;
+            padding:15px;
+        }
+
+        a{
+            color:#1a4f8b;
+            text-decoration:none;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📊 Статистика платформы</h1>
+
+<a href="/dashboard/">← Назад</a>
+
+<hr>
+
+<div class="stats">
+    <div class="card">
+        <h3>👥 Всего пользователей</h3>
+        <h2>{{ users_count }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>👨‍🏫 Менторов</h3>
+        <h2>{{ mentors_count }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>🛠 Админов</h3>
+        <h2>{{ staff_count }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>📚 Групп</h3>
+        <h2>{{ groups_count }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>👨‍🎓 Учеников</h3>
+        <h2>{{ students_count }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>⌨️ Результатов</h3>
+        <h2>{{ results_count }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>🏆 Лучший WPM</h3>
+        {% if best_result %}
+            <h2>{{ best_result.wpm }}</h2>
+            <p>{{ best_result.student.full_name }}</p>
+        {% else %}
+            <h2>—</h2>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>📅 Последняя запись</h3>
+        {% if last_result %}
+            <h2>{{ last_result.created_at|date:"d.m.Y H:i" }}</h2>
+            <p>{{ last_result.student.full_name }}</p>
+        {% else %}
+            <h2>—</h2>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

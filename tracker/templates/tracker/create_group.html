@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создать группу</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#f5f5f5;
+            margin:20px;
+            color:#222;
+        }
+
+        .container{
+            max-width:600px;
+            margin:50px auto;
+            background:white;
+            border:1px solid #ccc;
+            padding:20px;
+        }
+
+        h1{
+            margin-top:0;
+        }
+
+        input{
+            width:100%;
+            padding:10px;
+            border:1px solid #bbb;
+            border-radius:4px;
+            box-sizing:border-box;
+        }
+
+        button{
+            margin-top:10px;
+            padding:8px 16px;
+            border:1px solid #999;
+            background:#f0f0f0;
+            cursor:pointer;
+            border-radius:4px;
+        }
+
+        button:hover{
+            background:#e0e0e0;
+        }
+
+        a{
+            color:#1a4f8b;
+            text-decoration:none;
+        }
+
+        a:hover{
+            text-decoration:underline;
+        }
+
+        .message-success{
+            color:green;
+        }
+
+        .message-error{
+            color:#b00020;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📚 Создать группу</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="message-{{ message.tags }}">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="name"
+            placeholder="Например: Teens-27"
+            required
+        >
+
+        <button type="submit">
+            Создать группу
+        </button>
+    </form>
+
+    <br>
+
+    <a href="/dashboard/">← Назад к группам</a>
+
+</div>
+
+</body>
+</html>
